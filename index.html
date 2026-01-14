@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AICompare – Compare all AI tools</title>
+<meta name="description" content="AICompare is the largest directory of AI tools. Compare ChatGPT, Midjourney, Claude, Gemini, and hundreds of AI tools.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif;}
+body{background:#f4f7fa;color:#333;}
+.container{max-width:1400px;margin:auto;padding:50px 20px;}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:30px;}
+.header-left{display:flex;align-items:center;gap:15px;}
+h1{color:#4a90e2;font-size:2.5rem;}
+.lang-select{padding:10px 15px;border-radius:10px;border:1px solid #ddd;font-weight:600;cursor:pointer;}
+.intro{text-align:center;margin-bottom:30px;color:#555;font-size:1.05rem;}
+.filter-search{display:flex;gap:15px;flex-wrap:wrap;margin-bottom:25px;}
+.filter-search select,.filter-search input{padding:10px 15px;border-radius:10px;border:1px solid #ddd;font-size:1rem;}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:15px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.08);}
+thead{background:#4a90e2;color:#fff;}
+th,td{padding:15px;text-align:left;}
+tbody tr{transition:.25s;cursor:pointer;}
+tbody tr:hover{background:#f0f4fa;}
+tbody td{border-bottom:1px solid #eee;}
+.visit-btn{background:#28a745;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:600;cursor:pointer;transition:.2s;}
+.visit-btn:hover{background:#1e7e34;}
+.ai-description{display:none;font-size:.9rem;color:#555;margin-top:5px;transition:max-height 0.3s ease;overflow:hidden;}
+footer{text-align:center;margin-top:50px;color:#999;font-size:.9rem;}
+#about{text-align:center;max-width:900px;margin:50px auto 0;padding:40px 20px;background:#fff;border-radius:15px;box-shadow:0 15px 30px rgba(0,0,0,.05);}
+@media(max-width:768px){
+  thead{display:none;}
+  tbody tr{display:block;margin-bottom:15px;padding:15px;border-radius:12px;box-shadow:0 5px 15px rgba(0,0,0,.06);}
+  tbody td{display:block;border:none;padding:6px 0;}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<div class="header-left">
+<svg width="38" height="38" viewBox="0 0 64 64" fill="#4a90e2">
+<circle cx="32" cy="32" r="30"/>
+<circle cx="32" cy="32" r="14" fill="#fff"/>
+</svg>
+<h1>AICompare</h1>
+</div>
+<select id="langSelect" class="lang-select">
+<option value="fr">FR</option>
+<option value="en">EN</option>
+</select>
+</header>
+
+<p id="intro" class="intro"></p>
+
+<div class="filter-search">
+<select id="categoryFilter"></select>
+<input type="text" id="searchInput">
+</div>
+
+<table>
+<thead>
+<tr>
+<th id="thName"></th>
+<th id="thCategory"></th>
+<th id="thPrice"></th>
+<th id="thLink"></th>
+</tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+
+<footer>
+<div style="margin-bottom:30px;">© 2026 AICompare — Transparency & independent AI directory</div>
+<section id="about">
+<h2>À propos d'AI Compare</h2>
+<p>
+AI Compare centralise les meilleurs outils d’intelligence artificielle pour vous aider à être plus productif et créatif. 
+Vous pouvez découvrir rapidement les IA adaptées à vos besoins : chat, image, vidéo, code, business ou éducation. 
+Grâce à AI Compare, comparez facilement les fonctionnalités, prix et avis des IA. 
+Que vous soyez étudiant, professionnel ou passionné, AI Compare vous fait gagner du temps. 
+La transparence et l’efficacité sont nos priorités pour vous permettre de prendre les meilleures décisions. 
+Explorez et tirez le meilleur de l’intelligence artificielle avec AI Compare.
+</p>
+</section>
+</footer>
+</div>
+
+<script>
+// ===== Traductions =====
+const translations = {
+fr:{
+intro:"Le plus grand comparateur d’intelligences artificielles. Cliquez sur une IA pour voir sa description.",
+search:"Rechercher une IA...",
+all:"Toutes catégories",
+name:"Nom",
+category:"Catégorie",
+price:"Prix",
+link:"Lien",
+visit:"Visiter",
+free:"Gratuit",
+freemium:"Freemium",
+paid:"Payant",
+categories:{
+chat:"🤖 Chat IA",
+image:"🎨 Images",
+text:"✍️ Texte / Rédaction",
+video:"🎥 Vidéo",
+audio:"🎵 Audio",
+code:"💻 Code",
+business:"📊 Business / Finance",
+education:"🎓 Éducation"
+}
+},
+en:{
+intro:"The largest AI tools comparison platform. Click an AI to see details.",
+search:"Search an AI...",
+all:"All categories",
+name:"Name",
+category:"Category",
+price:"Price",
+link:"Link",
+visit:"Visit",
+free:"Free",
+freemium:"Freemium",
+paid:"Paid",
+categories:{
+chat:"🤖 Chat AI",
+image:"🎨 Images",
+text:"✍️ Writing / Text",
+video:"🎥 Video",
+audio:"🎵 Audio",
+code:"💻 Code",
+business:"📊 Business / Finance",
+education:"🎓 Education"
+}
+}
+};
+
+// ===== Données IA (exemple, tu peux ajouter +100 IA avec le même format) =====
+const aiData = [
+{name:"ChatGPT",cat:"chat",price:"freemium",fr:"Assistant conversationnel polyvalent.",en:"Versatile conversational AI assistant.",link:"https://chat.openai.com"},
+{name:"ChatGPT Plus",cat:"chat",price:"paid",fr:"Version premium de ChatGPT.",en:"Premium version of ChatGPT.",link:"https://chat.openai.com"},
+{name:"Character AI",cat:"chat",price:"freemium",fr:"Crée des personnages IA interactifs.",en:"Create interactive AI characters.",link:"https://beta.character.ai"},
+{name:"Claude",cat:"chat",price:"paid",fr:"Assistant IA sûr et avancé.",en:"Safe and advanced AI assistant.",link:"https://www.anthropic.com"},
+{name:"Gemini",cat:"chat",price:"paid",fr:"Assistant IA de Google.",en:"Google AI assistant.",link:"https://gemini.google.com"},
+{name:"QuillBot",cat:"text",price:"freemium",fr:"Outil de paraphrase et rédaction IA.",en:"AI-powered paraphrasing and writing tool.",link:"https://quillbot.com"},
+{name:"Midjourney",cat:"image",price:"paid",fr:"Générateur d’images artistiques.",en:"Artistic image generator.",link:"https://www.midjourney.com"},
+{name:"Stable Diffusion",cat:"image",price:"freemium",fr:"Générateur d’images open-source.",en:"Open-source image generation.",link:"https://stability.ai"},
+{name:"Hugging Face",cat:"text",price:"freemium",fr:"Plateforme de modèles NLP et multimédia.",en:"AI platform for NLP and multimedia.",link:"https://huggingface.co"},
+{name:"CapCut",cat:"video",price:"free",fr:"Éditeur vidéo IA rapide.",en:"AI video editor for fast editing.",link:"https://www.capcut.com"},
+{name:"JanitorAI",cat:"text",price:"freemium",fr:"Nettoie et organise des données textuelles.",en:"AI to clean and organize text data.",link:"https://janitorai.com"},
+{name:"Civitai",cat:"image",price:"freemium",fr:"Plateforme communautaire de modèles d’images IA.",en:"Community AI image model platform.",link:"https://civitai.com"},
+{name:"NotebookLM",cat:"text",price:"freemium",fr:"Assistant pour prendre des notes et résumer.",en:"AI assistant for note-taking and summarizing.",link:"https://blog.google/products/notebooklm/"},
+{name:"Suno",cat:"audio",price:"freemium",fr:"Génère de la musique originale.",en:"Generates original music.",link:"https://www.suno.ai"},
+{name:"Freepik AI Image Generator",cat:"image",price:"freemium",fr:"Générateur d’images intégré à Freepik.",en:"AI image generator integrated into Freepik.",link:"https://www.freepik.com"},
+{name:"EditApp",cat:"video",price:"freemium",fr:"Éditeur vidéo avec fonctionnalités IA.",en:"Video editor with AI features.",link:"https://editapp.io"},
+{name:"ElevenLabs AI Voice Generator",cat:"audio",price:"freemium",fr:"Génère des voix réalistes.",en:"Generates realistic voices.",link:"https://elevenlabs.io"},
+{name:"Gamma",cat:"business",price:"freemium",fr:"Création de présentations et documents IA.",en:"AI-powered presentation and document creation.",link:"https://gamma.app"},
+{name:"Leonardo AI",cat:"image",price:"freemium",fr:"Génère et modifie des images.",en:"Generate and edit images with AI.",link:"https://leonardo.ai"},
+{name:"Sora by OpenAI",cat:"text",price:"freemium",fr:"Assistant pour applications OpenAI.",en:"Assistant for OpenAI apps.",link:"https://openai.com"},
+{name:"Cursor AI",cat:"code",price:"freemium",fr:"Assistant pour coder rapidement.",en:"AI coding assistant.",link:"https://cursor.io"},
+{name:"Microsoft Copilot",cat:"code",price:"paid",fr:"Assistant IA intégré à Microsoft 365.",en:"AI assistant in Microsoft 365.",link:"https://www.microsoft.com/en-us/microsoft-365/copilot"},
+{name:"FLUX",cat:"image",price:"freemium",fr:"Design et prototypage 3D IA.",en:"3D and UI design AI.",link:"https://flux.io"},
+{name:"Ideogram",cat:"image",price:"freemium",fr:"Création d’images via interface simple.",en:"AI image creation via simple interface.",link:"https://ideogram.ai"},
+{name:"GitHub Copilot",cat:"code",price:"paid",fr:"Assistant pour coder plus vite.",en:"AI assistant to code faster.",link:"https://github.com/features/copilot"},
+{name:"UseChatGPT",cat:"chat",price:"freemium",fr:"Accès facile à ChatGPT.",en:"Easy access to ChatGPT.",link:"https://usechatgpt.com"},
+{name:"Magic Eraser",cat:"image",price:"freemium",fr:"Supprime automatiquement des objets d’une image.",en:"Automatically removes objects from an image.",link:"https://magiceraser.io"},
+{name:"Facetune AI",cat:"image",price:"paid",fr:"Retouche photo IA.",en:"AI photo retouching.",link:"https://www.facetuneapp.com"},
+{name:"Boomy",cat:"audio",price:"freemium",fr:"Crée des musiques originales automatiquement.",en:"Automatically creates original music.",link:"https://boomy.com"},
+{name:"Picsart",cat:"image",price:"freemium",fr:"Éditeur photo/vidéo IA.",en:"Photo/video editor with AI.",link:"https://picsart.com"},
+{name:"Runway Gen‑2",cat:"video",price:"freemium",fr:"Génération vidéo IA.",en:"AI video generation.",link:"https://runwayml.com"},
+{name:"Perplexity",cat:"chat",price:"free",fr:"Assistant Q&A instantané.",en:"Instant Q&A AI assistant.",link:"https://www.perplexity.ai"},
+{name:"Duck Assist",cat:"chat",price:"free",fr:"Recherche rapide et contextuelle.",en:"Quick contextual AI search.",link:"https://duckassist.ai"},
+{name:"Leo AI",cat:"chat",price:"freemium",fr:"Assistant IA conversationnel.",en:"Conversational AI assistant.",link:"https://leo.ai"},
+{name:"WebSim",cat:"business",price:"freemium",fr:"Simulation IA pour business.",en:"AI business simulation.",link:"#"},
+{name:"Quizizz (avec IA)",cat:"education",price:"freemium",fr:"Apprentissage assisté par IA.",en:"AI-assisted learning.",link:"https://quizizz.com"},
+{name:"Be My Eyes",cat:"education",price:"freemium",fr:"Aide visuelle via IA.",en:"AI-powered visual aid.",link:"https://www.bemyeyes.com"},
+{name:"Coze",cat:"education",price:"freemium",fr:"Organisation et notes IA.",en:"AI note-taking and organization.",link:"#"},
+{name:"Albert (IA française)",cat:"education",price:"freemium",fr:"Assistant IA français.",en:"French AI assistant.",link:"#"},
+{name:"DeepL",cat:"text",price:"freemium",fr:"Traduction IA précise.",en:"Accurate AI translation.",link:"https://deepl.com"},
+{name:"Mapify",cat:"business",price:"freemium",fr:"Cartographie IA pour business.",en:"AI mapping for business.",link:"#"},
+{name:"Canva AI",cat:"image",price:"freemium",fr:"Design graphique assisté IA.",en:"AI-powered graphic design.",link:"https://canva.com"},
+{name:"Craiyon",cat:"image",price:"freemium",fr:"Générateur d’images IA.",en:"AI image generator.",link:"https://www.craiyon.com"},
+{name:"Lexica",cat:"image",price:"freemium",fr:"Banque d’images IA.",en:"AI image bank.",link:"https://lexica.art"},
+// ... ajouter les autres IA ici
+];
+
+// ===== Elements =====
+const langSelect = document.getElementById("langSelect");
+const categoryFilter = document.getElementById("categoryFilter");
+const searchInput = document.getElementById("searchInput");
+const tableBody = document.getElementById("tableBody");
+
+// ===== Initialisation catégories =====
+function initCategories(){
+  const t = translations[langSelect.value];
+  categoryFilter.innerHTML = `<option value="all">${t.all}</option>` +
+    Object.keys(t.categories).map(c=>`<option value="${c}">${t.categories[c]}</option>`).join('');
+}
+
+// ===== Affichage tableau =====
+function render(){
+  const t = translations[langSelect.value];
+  document.getElementById("intro").textContent = t.intro;
+  document.getElementById("thName").textContent = t.name;
+  document.getElementById("thCategory").textContent = t.category;
+  document.getElementById("thPrice").textContent = t.price;
+  document.getElementById("thLink").textContent = t.link;
+  searchInput.placeholder = t.search;
+
+  tableBody.innerHTML = "";
+  aiData.filter(ai=>{
+    return (categoryFilter.value==="all"||ai.cat===categoryFilter.value)
+      && ai.name.toLowerCase().includes(searchInput.value.toLowerCase());
+  }).forEach(ai=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${ai.name}<div class="ai-description">${ai[langSelect.value]}</div></td>
+      <td>${t.categories[ai.cat]}</td>
+      <td>${t[ai.price]}</td>
+      <td><a href="${ai.link}" target="_blank"><button class="visit-btn">${t.visit}</button></a></td>`;
+    
+    // Toggle description sauf si bouton ou lien
+    tr.onclick = (e)=>{
+      if(e.target.tagName !== "BUTTON" && e.target.tagName !== "A"){
+        const d = tr.querySelector(".ai-description");
+        d.style.display = d.style.display==="block" ? "none" : "block";
+      }
+    };
+    tableBody.appendChild(tr);
+  });
+}
+
+// ===== Listeners =====
+langSelect.onchange = ()=>{ initCategories(); render(); };
+categoryFilter.onchange = render;
+searchInput.oninput = render;
+
+// ===== Init =====
+initCategories();
+render();
+</script>
+</body>
+</html>
